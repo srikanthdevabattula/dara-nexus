@@ -40,6 +40,8 @@
 @SET __MVNW_ARG0_NAME__=
 @SET MVNW_USERNAME=
 @SET MVNW_PASSWORD=
+@IF NOT EXIST "%JAVA_HOME%\bin\java.exe" FOR /F "delims=" %%J IN ('where java 2^>nul') DO @FOR %%P IN ("%%~dpJ..") DO @SET "JAVA_HOME=%%~fP"& @GOTO mvnwRun
+:mvnwRun
 @IF NOT "%__MVNW_CMD__%"=="" ("%__MVNW_CMD__%" %*)
 @echo Cannot start maven from wrapper >&2 && exit /b 1
 @GOTO :EOF
