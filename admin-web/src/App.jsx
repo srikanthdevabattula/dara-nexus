@@ -3,10 +3,14 @@ import { Toaster } from "react-hot-toast";
 
 import AppRoutes from "./routes/AppRoutes";
 import useAuth from "./features/auth/hooks/useAuth";
+import useSessionExpiry from "./features/auth/hooks/useSessionExpiry";
 
 const App = () => {
   // Retrieve session verification function
   const { verifySession } = useAuth();
+
+  // Monitor admin session expiration globally
+  useSessionExpiry();
 
   // Prevent duplicate initial session verification
   const sessionChecked = useRef(false);
