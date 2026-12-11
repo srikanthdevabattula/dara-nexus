@@ -11,8 +11,8 @@ import {
   clearSession,
 } from "../authSlice";
 
+// Custom hook for admin authentication
 const useAuth = () => {
-  // Access Redux dispatch
   const dispatch = useDispatch();
 
   // Retrieve authentication state from Redux
@@ -25,21 +25,18 @@ const useAuth = () => {
   } = useSelector(selectAuth);
 
   // Check whether the admin is authenticated
-  const isAuthenticated = useSelector(
-    selectIsAuthenticated
-  );
+  const isAuthenticated = useSelector(selectIsAuthenticated);
 
-  // Verify the existing admin session
+  // Verify existing authentication session
   const verifySession = useCallback(() => {
     return dispatch(checkSession()).unwrap();
   }, [dispatch]);
 
-  // Verify OTP and log in
+  // Login using email and OTP
+  // Manual thunk returns a promise directly
   const login = useCallback(
     (email, otp) => {
-      return dispatch(
-        loginAdmin({ email, otp })
-      ).unwrap();
+      return dispatch(loginAdmin({ email, otp }));
     },
     [dispatch]
   );
@@ -49,17 +46,17 @@ const useAuth = () => {
     return dispatch(logoutAdmin()).unwrap();
   }, [dispatch]);
 
-  // Clear authentication errors
+  // Clear authentication error
   const resetError = useCallback(() => {
     dispatch(clearAuthError());
   }, [dispatch]);
 
-  // Clear local authentication state
+  // Clear frontend authentication state
   const resetSession = useCallback(() => {
     dispatch(clearSession());
   }, [dispatch]);
 
-  // Expose authentication state and functions
+  // Expose authentication state and methods
   return {
     admin,
     initializing,

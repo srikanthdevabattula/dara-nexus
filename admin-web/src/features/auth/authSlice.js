@@ -50,26 +50,47 @@ export const checkSession = createAsyncThunk(
   }
 );
 
-// 2. Verify OTP and log in
-export const loginAdmin = createAsyncThunk(
-  "auth/login",
-  async ({ email, otp }, { rejectWithValue }) => {
-    try {
-      // Verify OTP and receive HttpOnly authentication cookie
-      const response = await verifyOtp(email, otp);
+// 2. Verify OTP and log in using a manual thunk
+// Sensitive OTP values are not included in Redux actions
+export const loginAdmin = ({ email, otp }) => async (dispatch) => {
+  dispatch(loginStarted());
 
-      // Retrieve authenticated admin details
-      const currentAdmin = await getCurrentAdmin();
+  let response;
 
-      return {
-        admin: extractAdmin(currentAdmin),
-        message: response.message || "Login successful",
-      };
-    } catch (error) {
-      return rejectWithValue(getErrorMessage(error));
-    }
+  try {
+    // Verify OTP and receive HttpOnly authentication cookie
+    response = await verifyOtp(email, otp);
+  } catch (error) {
+    const message = getErrorMessage(error);
+
+    dispatch(loginFailed(message));
+
+    throw new Error(message);
   }
-);
+
+  try {
+    // Retrieve authenticated admin details
+    const currentAdmin = await getCurrentAdmin();
+
+    const admin = extractAdmin(currentAdmin);
+
+    // Store only non-sensitive admin details
+    dispatch(loginSucceeded(admin));
+
+    return {
+      admin,
+      message: response.message || "Login successful",
+    };
+  } catch (error) {
+    // OTP verification succeeded, but session retrieval failed
+    // Allow the user to retry session verification
+    const message = getErrorMessage(error);
+
+    dispatch(loginSessionFailed(message));
+
+    throw new Error(message);
+  }
+};
 
 // 3. Logout and revoke the backend session
 export const logoutAdmin = createAsyncThunk(
@@ -115,6 +136,39 @@ const authSlice = createSlice({
       state.error = null;
       state.sessionError = null;
     },
+
+    // Login request started
+    loginStarted: (state) => {
+      state.loading = true;
+      state.error = null;
+      state.sessionError = null;
+    },
+
+    // Login completed successfully
+    loginSucceeded: (state, action) => {
+      state.loading = false;
+      state.initializing = false;
+      state.admin = action.payload;
+      state.error = null;
+      state.sessionError = null;
+    },
+
+    // OTP verification failed
+    loginFailed: (state, action) => {
+      state.loading = false;
+      state.admin = null;
+      state.error = action.payload || "Login failed.";
+    },
+
+    // OTP verified, but session retrieval failed
+    loginSessionFailed: (state, action) => {
+      state.loading = false;
+      state.initializing = false;
+      state.admin = null;
+      state.error = null;
+      state.sessionError =
+        action.payload || "Unable to verify session.";
+    },
   },
 
   // Handle asynchronous action states
@@ -141,29 +195,6 @@ const authSlice = createSlice({
         state.admin = null;
         state.sessionError =
           action.payload || "Unable to verify session.";
-      })
-
-      // ====================================
-      // LOGIN
-      // ====================================
-
-      .addCase(loginAdmin.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-
-      .addCase(loginAdmin.fulfilled, (state, action) => {
-        state.loading = false;
-        state.admin = action.payload.admin;
-        state.error = null;
-        state.sessionError = null;
-      })
-
-      .addCase(loginAdmin.rejected, (state, action) => {
-        state.loading = false;
-        state.admin = null;
-        state.error =
-          action.payload || "Login failed.";
       })
 
       // ====================================
@@ -194,6 +225,10 @@ const authSlice = createSlice({
 export const {
   clearAuthError,
   clearSession,
+  loginStarted,
+  loginSucceeded,
+  loginFailed,
+  loginSessionFailed,
 } = authSlice.actions;
 
 // ==========================================
