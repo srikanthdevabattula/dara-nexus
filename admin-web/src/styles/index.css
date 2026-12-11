@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/* Centralized application design tokens */
+@theme {
+  --color-primary: #173761;
+  --color-primary-dark: #0b1730;
+  --color-primary-light: #4169a6;
+
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+
+  --color-text-primary: #17243b;
+  --color-text-secondary: #64748b;
+
+  --color-border: #d4dce8;
+  --color-success: #16a34a;
+  --color-error: #dc2626;
+
+  --font-sans: "Inter", Arial, sans-serif;
+}
+
+/* Global application styles */
+@layer base {
+  body {
+    @apply m-0 min-h-screen bg-background font-sans text-text-primary antialiased;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+
+  button:disabled {
+    @apply cursor-not-allowed;
+  }
+}
