@@ -1,7 +1,7 @@
-package project.boot.controllers;
+package com.paper.controllers;
 
-import project.boot.dto.HealthResponse;
-import project.boot.service.HealthService;
+import com.paper.dto.HealthResponse;
+import com.paper.service.HealthService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
