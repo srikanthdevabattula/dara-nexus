@@ -1,4 +1,4 @@
-package project.boot.service;
+package com.paper.service;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.dao.DataAccessException;
