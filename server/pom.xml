@@ -94,27 +94,17 @@
     <version>0.13.0</version>
 </dependency>
 
-<!-- JWT internal implementation -->
 <dependency>
-    <groupId>io.jsonwebtoken</groupId>
-    <artifactId>jjwt-impl</artifactId>
-    <version>0.13.0</version>
-    <scope>runtime</scope>
+    <groupId>org.springframework.security</groupId>
+    <artifactId>spring-security-crypto</artifactId>
 </dependency>
 
-<!-- JSON serialization and deserialization for JWT -->
-<dependency>
-    <groupId>io.jsonwebtoken</groupId>
-    <artifactId>jjwt-jackson</artifactId>
-    <version>0.13.0</version>
-    <scope>runtime</scope>
-</dependency>
 
-    </dependencies>
+	</dependencies>
 
-    <!-- Build Configuration -->
-    <build>
-        <plugins>
+	<!-- Build Configuration -->
+	<build>
+		<plugins>
 
             <plugin>
                 <groupId>org.springframework.boot</groupId>
@@ -129,8 +119,8 @@
                 </configuration>
             </plugin>
 
-        </plugins>
-    </build>
+		</plugins>
+	</build>
 
 </project>
 
