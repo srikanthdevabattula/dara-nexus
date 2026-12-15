@@ -5,7 +5,7 @@ import useAuth from "../features/auth/hooks/useAuth";
 import Loader from "../components/ui/Loader";
 import Button from "../components/ui/Button";
 
-const ProtectedRoute = () => {
+const ProtectedRoute = ({ children }) => {
   // Retrieve authentication state from Redux
   const {
     admin,
@@ -96,8 +96,8 @@ const ProtectedRoute = () => {
     );
   }
 
-  // Render the requested protected child route
-  return <Outlet />;
+  // Render wrapped element or nested protected child route
+  return children ?? <Outlet />;
 };
 
 export default ProtectedRoute;

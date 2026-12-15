@@ -5,6 +5,10 @@ import authReducer, {
   clearSession,
 } from "../features/auth/authSlice";
 
+import collegeReducer, {
+  resetCollegeState,
+} from "../features/colleges/collegeSlice";
+
 import {
   configureAuthInterceptor,
 } from "../lib/axios";
@@ -13,10 +17,28 @@ import {
 const store = configureStore({
   reducer: {
     auth: authReducer,
+    colleges: collegeReducer,
   },
 
   // Disable Redux DevTools
   devTools: false,
+});
+
+// Track the previous authenticated admin
+let previousAdmin = store.getState().auth.admin;
+
+// Clear college data when the admin session ends
+store.subscribe(() => {
+  const currentAdmin = store.getState().auth.admin;
+
+  const sessionEnded = previousAdmin && !currentAdmin;
+
+  // Update before dispatching to prevent recursive dispatch
+  previousAdmin = currentAdmin;
+
+  if (sessionEnded) {
+    store.dispatch(resetCollegeState());
+  }
 });
 
 // Connect Axios authentication interceptor to Redux
@@ -37,10 +59,14 @@ configureAuthInterceptor({
     store.dispatch(clearSession());
 
     // Display session expiration notification
-    toast.error("Your session is no longer valid. Please log in again.", {
-      id: "session-expired",
-    });
+    toast.error(
+      "Your session is no longer valid. Please log in again.",
+      {
+        id: "session-expired",
+      }
+    );
   },
 });
 
+// Export the Redux store
 export default store;
