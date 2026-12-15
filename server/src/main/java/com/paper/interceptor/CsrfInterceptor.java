@@ -1,3 +1,4 @@
+
 package com.paper.interceptor;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,42 +15,37 @@ import java.util.Set;
 @Component
 public class CsrfInterceptor implements HandlerInterceptor {
 
-    // Authorized frontend origin
-    private final String frontendUrl;
+	private final String frontendUrl;
 
-    // Read-only and preflight HTTP methods
-    private static final Set<String> SAFE_METHODS =
-            Set.of("GET", "HEAD", "OPTIONS");
+	private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
 
-    // Constructor dependency injection
-    public CsrfInterceptor(
-            @Value("${app.frontend.url}") String frontendUrl) {
+	private static final Set<String> PUBLIC_PATHS = Set.of("/api/v1/auth/send-otp", "/api/v1/auth/verify-otp");
 
-        this.frontendUrl = frontendUrl;
-    }
+	public CsrfInterceptor(@Value("${app.frontend.url}") String frontendUrl) {
+		this.frontendUrl = frontendUrl;
+	}
 
-    @Override
-    public boolean preHandle(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            Object handler) {
+	@Override
+	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
 
-        // Allow read-only and preflight requests
-        if (SAFE_METHODS.contains(request.getMethod())) {
-            return true;
-        }
+		String path = request.getServletPath();
 
-        // Retrieve the request origin
-        String origin = request.getHeader("Origin");
+		if (SAFE_METHODS.contains(request.getMethod())) {
+			return true;
+		}
 
-        // Reject missing or unauthorized origins
-        if (!frontendUrl.equals(origin)) {
-            throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN,
-                    "Invalid request origin");
-        }
+		if (PUBLIC_PATHS.contains(path)) {
+			return true;
+		}
 
-        // Allow authorized requests
-        return true;
-    }
+		String origin = request.getHeader("Origin");
+
+		// Allow requests without Origin (Postman and other API clients).
+		// Validate Origin when supplied by a browser.
+		if (origin != null && !frontendUrl.equals(origin)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid request origin");
+		}
+
+		return true;
+	}
 }
