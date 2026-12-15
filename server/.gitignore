@@ -32,3 +32,25 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# IDE configuration
+.metadata/
+.vs/
+.idea/
+*.iml
+
+# Postman local files
+.postman/
+postman/
+
+# Node.js dependencies
+node_modules/
+package-lock.json
+
+# Build output
+target/
+build/
+
+# OS files
+.DS_Store
+Thumbs.db
