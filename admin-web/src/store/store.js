@@ -1,64 +1,67 @@
 import { configureStore } from "@reduxjs/toolkit";
 import toast from "react-hot-toast";
 
+// Authentication reducer and actions
 import authReducer, {
   clearSession,
 } from "../features/auth/authSlice";
 
+// College reducer and actions
 import collegeReducer, {
   resetCollegeState,
 } from "../features/colleges/collegeSlice";
 
-import {
-  configureAuthInterceptor,
-} from "../lib/axios";
+// Exam reducer and actions
+import examReducer, {
+  resetExamState,
+} from "../features/exams/examSlice";
 
-// Configure the centralized Redux store
+// Centralized Axios authentication interceptor
+import { configureAuthInterceptor } from "../lib/axios";
+
+// Configure the Redux store
 const store = configureStore({
   reducer: {
     auth: authReducer,
     colleges: collegeReducer,
+    exams: examReducer,
   },
 
-  // Disable Redux DevTools
   devTools: false,
 });
 
-// Track the previous authenticated admin
+// Track the previous admin session
 let previousAdmin = store.getState().auth.admin;
 
-// Clear college data when the admin session ends
+// Clear module data when the admin session ends
 store.subscribe(() => {
   const currentAdmin = store.getState().auth.admin;
 
   const sessionEnded = previousAdmin && !currentAdmin;
 
-  // Update before dispatching to prevent recursive dispatch
   previousAdmin = currentAdmin;
 
   if (sessionEnded) {
+    // Clear College Management data
     store.dispatch(resetCollegeState());
+
+    // Clear Exam Management data
+    store.dispatch(resetExamState());
   }
 });
 
-// Connect Axios authentication interceptor to Redux
+// Configure centralized unauthorized-session handling
 configureAuthInterceptor({
-  // Retrieve the current admin session directly from Redux
-  getSession: () => {
-    return store.getState().auth.admin;
-  },
+  getSession: () => store.getState().auth.admin,
 
-  // Handle unauthorized responses from protected APIs
   onUnauthorized: () => {
-    // Prevent duplicate session expiration handling
-    if (!store.getState().auth.admin) {
-      return;
-    }
+    // Avoid duplicate session cleanup
+    if (!store.getState().auth.admin) return;
 
     // Clear authentication state
     store.dispatch(clearSession());
 
-    // Display session expiration notification
+    // Notify the admin
     toast.error(
       "Your session is no longer valid. Please log in again.",
       {
@@ -68,5 +71,4 @@ configureAuthInterceptor({
   },
 });
 
-// Export the Redux store
 export default store;

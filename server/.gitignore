@@ -54,3 +54,6 @@ build/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Encrypted examination papers
+/exam-storage/

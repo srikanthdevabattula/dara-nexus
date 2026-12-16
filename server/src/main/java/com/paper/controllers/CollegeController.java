@@ -27,7 +27,7 @@ public class CollegeController {
 	}
 
 	// 1. Register College
-	@PostMapping("/Add-colleges")
+	@PostMapping("/colleges")
 	public ResponseEntity<CollegeResponse> registerCollege(@Valid @RequestBody CollegeRequest request) {
 
 		log.info("Registering new college");
