@@ -1,11 +1,17 @@
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, FileText } from "lucide-react";
 
-// Centralized admin sidebar navigation configuration
+// Admin dashboard navigation items
 export const ADMIN_NAVIGATION = [
   {
     id: "colleges",
     label: "Colleges",
     path: "/colleges",
     icon: GraduationCap,
+  },
+  {
+    id: "exams",
+    label: "Exams",
+    path: "/exams",
+    icon: FileText,
   },
 ];
